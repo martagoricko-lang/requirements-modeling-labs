@@ -43,7 +43,7 @@ flowchart TD
     IsStockOk -->|Так| ReserveAndCreate
     ReserveAndCreate --> SendPayReq
     SendPayReq -.->|executeTransaction| ProcessGateway
-    ProcessGateway -.->|Статус або таймаут| WaitPay
+   ProcessGateway -.->|Success / Payment_Rejected| WaitPay
 
     %% Гілка 3: Таймаут 30 хв (REQ-05)
     WaitPay -->|Ні / Таймаут 30 хв| CancelTimeout
