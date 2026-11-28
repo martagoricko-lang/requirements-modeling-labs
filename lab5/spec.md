@@ -8,3 +8,20 @@
 * **Межа системи (`E-Commerce Platform`):** охоплює клієнтський інтерфейс покупця, серверну частину обробки замовлень, планувальник фонових завдань, репозиторії доступу до даних та реляційну базу даних.
 * **Зовнішні системи (`<<external>>`):**
   * **`PaymentGateway`** — зовнішній платіжний провайдер, який приймає запити на проведення транзакцій (`executeTransaction`) та асинхронно повертає статус оплати (`Success` або `Payment_Rejected`).
+    
+## 3. Внутрішні компоненти та модулі системи
+1. **Рівень представлення (UI):**
+   * `CheckoutUI` (Web / Mobile Client) — клієнтський застосунок для `RegisteredCustomer`, що формує кошик, надсилає запит на оформлення замовлення (`submitOrder`) та відображає результат (підтвердження, нестачу товару або помилку оплати).
+2. **Рівень API (Presentation / Entry Point):**
+   * `CheckoutAPI` (`OrderController`) — REST-шлюз, що надає зовнішній контракт `ICheckoutAPI` для клієнта та приймає вхідні webhook-відповіді від платіжного шлюзу через порт `IPaymentCallback`.
+3. **Рівень бізнес-логіки (Domain Services):**
+   * `OrderService` — координує життєвий цикл сутності `ORDER` (`Pending_Payment` $\rightarrow$ `Processing` або `Cancelled_Expired`) та фіксацію позицій `ORDER_ITEM`.
+   * `StockService` — відповідає за перевірку наявності (`stock_quantity` у `PRODUCT_ITEM`), резервування товарів при створенні замовлення та повернення залишків при таймауті.
+   * `PaymentService` — ініціює платіжну сесію, взаємодіє з `PaymentGateway` та фіксує результати транзакції в сутності `PAYMENT` (`Success` / `Failed`).
+   * `SystemScheduler` — фоновий сервіс контролю таймаутів (`REQ-05`), який відстежує замовлення у статусі `Pending_Payment` понад 30 хвилин і запускає їх автоматичне скасування.
+4. **Рівень доступу до даних (Data Access):**
+   * `OrderRepository` — інкапсулює CRUD-операції для таблиць `ORDER` та `ORDER_ITEM`.
+   * `ProductRepository` — забезпечує транзакційне читання та оновлення залишків у `PRODUCT_ITEM`.
+   * `PaymentRepository` — зберігає записи про транзакції у таблиці `PAYMENT`.
+5. **Рівень збереження даних (Database):**
+   * `EcommerceDB` — реляційна СКБД, що реалізує схему даних із Завдання 1 (`REGISTERED_CUSTOMER`, `ORDER`, `ORDER_ITEM`, `PRODUCT_ITEM`, `PAYMENT`).
