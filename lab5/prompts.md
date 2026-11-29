@@ -1,1 +1,1 @@
-
+Я почала писати `spec.md` для 5-ї лаби за нашим процесом оформлення замовлення (`UC-02: Checkout Order`). Хочу поділити систему на горизонтальні шари: UI (`CheckoutUI`), API (`CheckoutAPI`), сервіси (`OrderService`, `StockService`, `PaymentService`), репозиторії (`OrderRepository`, `ProductRepository`, `PaymentRepository`) та БД `EcommerceDB`, а `PaymentGateway` винести як зовнішню інтеграцію. Перевір, чи логічний такий поділ на шари і чи не порушую я тут межі відповідальності між сервісами?
