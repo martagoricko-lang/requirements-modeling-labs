@@ -5,6 +5,7 @@ flowchart TB
     
     subgraph ExternalSystems ["Зовнішнє середовище"]
         PaymentGW["«external»<br/>PaymentGateway"]
+        IPaymentGWAPI((IPaymentGatewayAPI))
     end
 
     %% Межа системи
@@ -16,9 +17,12 @@ flowchart TB
             CheckoutUI["«component»<br/>CheckoutUI"]
         end
 
-        %% Інтерфейси API та порти
+        %% Контракти та порти на межі серверної частини
         ICheckoutAPI((ICheckoutAPI))
         IPaymentCallback((IPaymentCallback))
+        PortHttpIn["«port»<br/>HTTP in"]
+        PortWebhookIn["«port»<br/>webhook in"]
+        PortPspOut["«port»<br/>PSP out"]
 
         %% Рівень API
         subgraph APILayer ["API / Entry Layer"]
@@ -38,11 +42,6 @@ flowchart TB
             Scheduler["«component»<br/>SystemScheduler"]
         end
 
-        %% Інтерфейси репозиторіїв
-        IOrderRepo((IOrderRepository))
-        IProductRepo((IProductRepository))
-        IPaymentRepo((IPaymentRepository))
-
         %% Рівень доступу до даних
         subgraph DataAccessLayer ["Data Access Layer"]
             OrderRepo["«component»<br/>OrderRepository"]
@@ -56,14 +55,19 @@ flowchart TB
         end
     end
 
-    %% Зовнішні зв'язки та перетин межі системи
+    %% Зовнішні зв'язки, порти та інтерфейси
     Customer --> CheckoutUI
     CheckoutUI -.->|"required (submitOrder)"| ICheckoutAPI
-    ICheckoutAPI ---|"provided"| CheckoutAPI
+    ICheckoutAPI ---|provided| PortHttpIn
+    PortHttpIn -->|delegation| CheckoutAPI
 
-    PaymentService -.->|"required (executeTransaction)"| PaymentGW
+    PaymentService -.->|required| PortPspOut
+    PortPspOut -.->|"required (executeTransaction)"| IPaymentGWAPI
+    IPaymentGWAPI ---|provided| PaymentGW
+
     PaymentGW -.->|"required (Success / Rejected)"| IPaymentCallback
-    IPaymentCallback ---|"provided"| CheckoutAPI
+    IPaymentCallback ---|provided| PortWebhookIn
+    PortWebhookIn -->|delegation| CheckoutAPI
 
     %% Внутрішні залежності API -> Services
     CheckoutAPI -.->|required| IOrderMgmt
@@ -78,30 +82,31 @@ flowchart TB
     OrderService -.->|required| IPaymentProc
     IStockMgmt ---|provided| StockService
 
-    %% Залежності Services -> Data Access
-    OrderService -.->|required| IOrderRepo
-    StockService -.->|required| IProductRepo
-    PaymentService -.->|required| IPaymentRepo
-
-    IOrderRepo ---|provided| OrderRepo
-    IProductRepo ---|provided| ProductRepo
-    IPaymentRepo ---|provided| PaymentRepo
+    %% Прямі залежності Services -> Data Access (без зайвих lollipop)
+    OrderService -.->|uses| OrderRepo
+    StockService -.->|uses| ProductRepo
+    PaymentService -.->|uses| PaymentRepo
 
     %% Доступ до БД
     OrderRepo --> EcommerceDB
     ProductRepo --> EcommerceDB
     PaymentRepo --> EcommerceDB
 
-    %% Стилізація меж та інтерфейсів
+    %% Стилізація меж, портів та інтерфейсів
     style SystemBoundary fill:#161b22,stroke:#58a6ff,stroke-width:2px
     style ExternalSystems fill:#21262d,stroke:#f85149,stroke-dasharray: 5 5
     style PaymentGW fill:#3d1d20,stroke:#f85149,color:#fff
     style EcommerceDB fill:#1f3a52,stroke:#58a6ff,color:#fff
+
+    %% Порти (квадрати)
+    style PortHttpIn fill:#d29922,stroke:#e3b341,color:#000
+    style PortWebhookIn fill:#d29922,stroke:#e3b341,color:#000
+    style PortPspOut fill:#d29922,stroke:#e3b341,color:#000
+
+    %% Provided-інтерфейси (lollipop)
     style ICheckoutAPI fill:#238636,stroke:#3fb950,color:#fff
     style IPaymentCallback fill:#238636,stroke:#3fb950,color:#fff
+    style IPaymentGWAPI fill:#238636,stroke:#3fb950,color:#fff
     style IOrderMgmt fill:#238636,stroke:#3fb950,color:#fff
     style IStockMgmt fill:#238636,stroke:#3fb950,color:#fff
     style IPaymentProc fill:#238636,stroke:#3fb950,color:#fff
-    style IOrderRepo fill:#238636,stroke:#3fb950,color:#fff
-    style IProductRepo fill:#238636,stroke:#3fb950,color:#fff
-    style IPaymentRepo fill:#238636,stroke:#3fb950,color:#fff
