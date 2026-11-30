@@ -27,16 +27,16 @@
    * `EcommerceDB` — реляційна СКБД, що реалізує схему даних із Завдання 1 (`REGISTERED_CUSTOMER`, `ORDER`, `ORDER_ITEM`, `PRODUCT_ITEM`, `PAYMENT`).
 
 
- ## 4. Контракти та інтерфейси (`Provided` / `Required`)
+ ## 4. Контракти, порти та залежності (`Provided` / `Required` / `Direct`)
 
-| Компонент-постачальник | Provided-інтерфейс | Компонент-споживач (`Required`) | Призначення та зв'язок із попередніми лабами |
+| Компонент-постачальник / Порт | Контракт / Тип зв'язку | Компонент-споживач | Призначення та зв'язок із попередніми лабами |
 | :--- | :--- | :--- | :--- |
-| `CheckoutAPI` | `ICheckoutAPI` | `CheckoutUI` | Прийом `submitOrder` від клієнта (`UC-02`, `REQ-01`) |
-| `OrderService` | `IOrderManagement` | `CheckoutAPI`, `SystemScheduler` | Створення, оновлення статусів і скасування `ORDER` (`REQ-05`) |
-| `StockService` | `IStockManagement` | `OrderService` | Перевірка та резервування `stock_quantity` (`REQ-02`) |
-| `PaymentService` | `IPaymentProcessing` | `OrderService`, `CheckoutAPI` | Створення транзакції та обробка результату оплати (`REQ-03`, `REQ-04`) |
-| `PaymentGateway` (`<<external>>`) | `IPaymentGatewayAPI` | `PaymentService` (через порт) | Проведення карткової транзакції `executeTransaction` (Lab 3, Lab 4) |
-| `CheckoutAPI` | `IPaymentCallback` | `PaymentGateway` (через порт) | Прийом відповіді `Success` / `Payment_Rejected` від шлюзу (Lab 4) |
-| `OrderRepository` | `IOrderRepository` | `OrderService` | Доступ до сутностей `ORDER` та `ORDER_ITEM` (Lab 1) |
-| `ProductRepository` | `IProductRepository` | `StockService` | Доступ до сутності `PRODUCT_ITEM` (Lab 1) |
-| `PaymentRepository` | `IPaymentRepository` | `PaymentService` | Доступ до сутності `PAYMENT` (Lab 1) |
+| `CheckoutAPI` (через порт `HTTP in`) | `ICheckoutAPI` (`Provided`) | `CheckoutUI` (`Required`) | Прийом `submitOrder` від клієнта (`UC-02`, `REQ-01`) |
+| `CheckoutAPI` (через порт `webhook in`) | `IPaymentCallback` (`Provided`) | `PaymentGateway` (`Required`) | Прийом відповіді `Success` / `Payment_Rejected` від шлюзу (Lab 4) |
+| `PaymentGateway` (`<<external>>`) | `IPaymentGatewayAPI` (`Provided`) | `PaymentService` (через порт `PSP out`) | Проведення карткової транзакції `executeTransaction` (Lab 3, Lab 4) |
+| `OrderService` | `IOrderManagement` (`Provided`) | `CheckoutAPI`, `SystemScheduler` | Створення, оновлення статусів і скасування `ORDER` (`REQ-05`) |
+| `StockService` | `IStockManagement` (`Provided`) | `OrderService` (`Required`) | Перевірка та резервування `stock_quantity` (`REQ-02`) |
+| `PaymentService` | `IPaymentProcessing` (`Provided`) | `OrderService`, `CheckoutAPI` | Створення транзакції та обробка результату оплати (`REQ-03`, `REQ-04`) |
+| `OrderRepository` | Пряма залежність (`uses`) | `OrderService` | Доступ до конкретної реалізації роботи з `ORDER` та `ORDER_ITEM` (Lab 1) |
+| `ProductRepository` | Пряма залежність (`uses`) | `StockService` | Доступ до конкретної реалізації роботи з `PRODUCT_ITEM` (Lab 1) |
+| `PaymentRepository` | Пряма залежність (`uses`) | `PaymentService` | Доступ до конкретної реалізації роботи з `PAYMENT` (Lab 1) |
