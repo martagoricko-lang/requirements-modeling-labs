@@ -19,3 +19,11 @@
   * Порушено пункт spec: Розділ 3 (Пункти 4–5) та узгодженість із ER-моделлю (Завдання 1).
   * Критерій доповнення: Однозначна відповідність між доменними сервісами, контрактами репозиторіїв і таблицями бази даних.
   * SHA коміту-виправлення: `Update architecture.mmd` 
+
+## Ключове рішення — які альтернативи зважив і чому обрав цю (ADR):
+Обґрунтування вибору багатошарової модульної архітектури (`Layered Architecture`) у форматі Mermaid (`flowchart TB`) із виділенням порту `IPaymentCallback` замість вертикальних модулів у PlantUML та експериментального `C4Component` зафіксовано у файлі `ADR.md`.
+
+## Перевірка — узгодженість із попередньою моделлю (як перевірив):
+* **Зв'язок із Завданням 1 (ER-модель):** Усі ключові сутності (`REGISTERED_CUSTOMER`, `ORDER`, `ORDER_ITEM`, `PRODUCT_ITEM`, `PAYMENT`) інкапсульовані в `EcommerceDB` і обслуговуються відповідними репозиторіями (`OrderRepository`, `ProductRepository`, `PaymentRepository`).
+* **Зв'язок із Завданням 2 (Вимоги та Use Case):** Актор `RegisteredCustomer` взаємодіє з `CheckoutUI` для реалізації `UC-02`, а функціональні вимоги `REQ-01`–`REQ-05` розподілені між `StockService` (перевірка та резерв залишків), `PaymentService` (проведення та повтор оплати) і `SystemScheduler` (таймаут 30 хв).
+* **Зв'язок із Завданнями 3 та 4 (Sequence і Activity діаграми):** Агрегований учасник `System` та його внутрішні сервіси (`StockService`, `OrderController`, `PaymentService`, `SystemScheduler`) повністю розгорнуті у відповідні компоненти системи, `PaymentGateway` винесено за межу системи як `<<external>>`, а всі повідомлення (`submitOrder`, `executeTransaction`, `Success`, `Payment_Rejected`) прив'язані до конкретних `provided` / `required` інтерфейсів.
