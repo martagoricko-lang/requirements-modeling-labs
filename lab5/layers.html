@@ -1,1 +1,175 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Варіант А — Горизонтальні шари (E-Commerce Platform)</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --green: #3fb950;
+      --amber: #d29922;
+      --red: #f85149;
+      --ui-bg: rgba(56, 139, 253, 0.08);
+      --api-bg: rgba(63, 185, 80, 0.08);
+      --srv-bg: rgba(210, 153, 34, 0.08);
+      --dal-bg: rgba(163, 113, 247, 0.08);
+    }
 
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      max-width: 1180px;
+      margin: 0 auto 14px auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h1 { font-size: 18px; margin: 0; }
+    .subtitle { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    .controls { display: flex; gap: 8px; }
+    button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    button:hover { border-color: var(--accent); }
+    button.active {
+      background: rgba(210, 153, 34, 0.2);
+      border-color: var(--amber);
+      color: #ffd369;
+    }
+
+    .canvas-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      overflow-x: auto;
+    }
+
+    svg { width: 100%; min-width: 1040px; height: auto; display: block; }
+    .node { cursor: pointer; transition: opacity 0.2s ease, filter 0.2s ease; }
+    .edge { transition: opacity 0.2s ease, stroke 0.2s ease, stroke-width 0.2s ease; }
+    .dimmed { opacity: 0.18; }
+    .highlighted-edge { opacity: 1 !important; stroke: #ffd369 !important; stroke-width: 2.5px !important; }
+    .timeout-focus { filter: drop-shadow(0 0 8px rgba(210, 153, 34, 0.8)); }
+
+    .legend {
+      max-width: 1180px;
+      margin: 12px auto 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Варіант А — Горизонтальні шари (E-Commerce Platform: UC-02 Checkout Order)</h1>
+      <div class="subtitle">Наведіть курсор на будь-який компонент, порт або інтерфейс, щоб підсвітити його залежності</div>
+    </div>
+    <div class="controls">
+      <button id="btnTimeout" onclick="toggleTimeoutScenario()">Підсвітити сценарій таймауту (REQ-05)</button>
+      <button onclick="resetHighlight()">Скинути виділення</button>
+    </div>
+  </header>
+
+  <div class="canvas-wrap">
+    <svg viewBox="0 0 1140 760" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#8b949e" />
+        </marker>
+        <marker id="arrow-solid" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#58a6ff" />
+        </marker>
+      </defs>
+
+      <g class="node" data-id="customer">
+        <circle cx="510" cy="24" r="10" fill="none" stroke="#e6edf3" stroke-width="2" />
+        <line x1="510" y1="34" x2="510" y2="54" stroke="#e6edf3" stroke-width="2" />
+        <line x1="496" y1="42" x2="524" y2="42" stroke="#e6edf3" stroke-width="2" />
+        <line x1="510" y1="54" x2="500" y2="68" stroke="#e6edf3" stroke-width="2" />
+        <line x1="510" y1="54" x2="520" y2="68" stroke="#e6edf3" stroke-width="2" />
+        <text x="510" y="83" text-anchor="middle" fill="#e6edf3" font-size="12" font-weight="600">RegisteredCustomer</text>
+      </g>
+
+      <rect x="30" y="96" width="840" height="644" rx="10" fill="none" stroke="#58a6ff" stroke-width="2" />
+      <text x="46" y="116" fill="#58a6ff" font-size="13" font-weight="700">Система: E-Commerce Platform (Межа системи)</text>
+
+      <rect x="55" y="128" width="790" height="74" rx="6" fill="var(--ui-bg)" stroke="#388bfd" stroke-dasharray="4 3" />
+      <text x="68" y="146" fill="#79c0ff" font-size="11" font-weight="600">UI Layer</text>
+
+      <g class="node" data-id="ui">
+        <rect x="390" y="142" width="240" height="48" rx="6" fill="#1f2937" stroke="#58a6ff" stroke-width="1.5" />
+        <text x="510" y="162" text-anchor="middle" fill="#8b949e" font-size="10">«component»</text>
+        <text x="510" y="179" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="600">CheckoutUI</text>
+      </g>
+
+      <g class="node" data-id="icheckout">
+        <circle cx="510" cy="226" r="9" fill="#161b22" stroke="#3fb950" stroke-width="2.5" />
+        <text x="526" y="230" fill="#3fb950" font-size="11" font-weight="600">ICheckoutAPI</text>
+      </g>
+
+      <rect x="55" y="256" width="790" height="390" rx="8" fill="rgba(255,255,255,0.02)" stroke="#8b949e" stroke-width="1.5" />
+      <text x="70" y="275" fill="#c9d1d9" font-size="12" font-weight="600">Backend Server</text>
+      
+      <g class="node" data-id="port-http">
+        <rect x="498" y="248" width="24" height="16" rx="2" fill="#d29922" stroke="#ffd369" />
+        <text x="530" y="252" fill="#ffd369" font-size="11" font-weight="600">HTTP in</text>
+      </g>
+
+      <g class="node" data-id="port-webhook">
+        <rect x="833" y="312" width="24" height="16" rx="2" fill="#d29922" stroke="#ffd369" />
+        <text x="826" y="306" text-anchor="end" fill="#ffd369" font-size="11" font-weight="600">webhook in</text>
+      </g>
+
+      <g class="node" data-id="port-psp">
+        <rect x="833" y="446" width="24" height="16" rx="2" fill="#d29922" stroke="#ffd369" />
+        <text x="826" y="440" text-anchor="end" fill="#ffd369" font-size="11" font-weight="600">PSP out</text>
+      </g>
+
+      <rect x="75" y="286" width="750" height="76" rx="6" fill="var(--api-bg)" stroke="#3fb950" stroke-dasharray="4 3" />
+      <text x="88" y="303" fill="#56d364" font-size="11" font-weight="600">API / Entry Layer</text>
+
+      <g class="node" data-id="api">
+        <rect x="390" y="302" width="240" height="48" rx="6" fill="#1f2937" stroke="#3fb950" stroke-width="1.5" />
+        <text x="510" y="321" text-anchor="middle" fill="#8b949e" font-size="10">«component»</text>
+        <text x="510" y="338" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="600">CheckoutAPI</text>
+      </g>
+    </svg>
+  </div>
+</body>
+</html>
