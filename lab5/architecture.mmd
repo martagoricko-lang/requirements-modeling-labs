@@ -1,0 +1,112 @@
+%%{init: {'theme': 'dark'}}%%
+flowchart TB
+    %% Зовнішній актор і зовнішня система за межами платформи
+    Customer([RegisteredCustomer])
+    
+    subgraph ExternalSystems ["Зовнішнє середовище"]
+        PaymentGW["«external»<br/>PaymentGateway"]
+        IPaymentGWAPI((IPaymentGatewayAPI))
+    end
+
+    %% Межа системи
+    subgraph SystemBoundary ["Система: E-Commerce Platform (Межа системи)"]
+        direction TB
+
+        %% Рівень UI
+        subgraph UILayer ["UI Layer"]
+            CheckoutUI["«component»<br/>CheckoutUI"]
+        end
+
+        %% Контракти та порти на межі серверної частини
+        ICheckoutAPI((ICheckoutAPI))
+        IPaymentCallback((IPaymentCallback))
+        PortHttpIn["«port»<br/>HTTP in"]
+        PortWebhookIn["«port»<br/>webhook in"]
+        PortPspOut["«port»<br/>PSP out"]
+
+        %% Рівень API
+        subgraph APILayer ["API / Entry Layer"]
+            CheckoutAPI["«component»<br/>CheckoutAPI"]
+        end
+
+        %% Інтерфейси сервісів
+        IOrderMgmt((IOrderManagement))
+        IStockMgmt((IStockManagement))
+        IPaymentProc((IPaymentProcessing))
+
+        %% Рівень бізнес-логіки
+        subgraph ServiceLayer ["Domain Services Layer"]
+            OrderService["«component»<br/>OrderService"]
+            StockService["«component»<br/>StockService"]
+            PaymentService["«component»<br/>PaymentService"]
+            Scheduler["«component»<br/>SystemScheduler"]
+        end
+
+        %% Рівень доступу до даних
+        subgraph DataAccessLayer ["Data Access Layer"]
+            OrderRepo["«component»<br/>OrderRepository"]
+            ProductRepo["«component»<br/>ProductRepository"]
+            PaymentRepo["«component»<br/>PaymentRepository"]
+        end
+
+        %% База даних
+        subgraph DatabaseLayer ["Database Layer"]
+            EcommerceDB[("«database»<br/>EcommerceDB<br/>(ORDER, ORDER_ITEM,<br/>PRODUCT_ITEM, PAYMENT)")]
+        end
+    end
+
+    %% Зовнішні зв'язки, порти та інтерфейси
+    Customer --> CheckoutUI
+    CheckoutUI -.->|"required (submitOrder)"| ICheckoutAPI
+    ICheckoutAPI ---|provided| PortHttpIn
+    PortHttpIn -->|delegation| CheckoutAPI
+
+    PaymentService -.->|required| PortPspOut
+    PortPspOut -.->|"required (executeTransaction)"| IPaymentGWAPI
+    IPaymentGWAPI ---|provided| PaymentGW
+
+    PaymentGW -.->|"required (Success / Rejected)"| IPaymentCallback
+    IPaymentCallback ---|provided| PortWebhookIn
+    PortWebhookIn -->|delegation| CheckoutAPI
+
+    %% Внутрішні залежності API -> Services
+    CheckoutAPI -.->|required| IOrderMgmt
+    CheckoutAPI -.->|required| IPaymentProc
+    Scheduler -.->|"required (REQ-05 timeout)"| IOrderMgmt
+
+    IOrderMgmt ---|provided| OrderService
+    IPaymentProc ---|provided| PaymentService
+
+    %% Взаємодія між сервісами
+    OrderService -.->|required| IStockMgmt
+    OrderService -.->|required| IPaymentProc
+    IStockMgmt ---|provided| StockService
+
+    %% Прямі залежності Services -> Data Access (без зайвих lollipop)
+    OrderService -.->|uses| OrderRepo
+    StockService -.->|uses| ProductRepo
+    PaymentService -.->|uses| PaymentRepo
+
+    %% Доступ до БД
+    OrderRepo --> EcommerceDB
+    ProductRepo --> EcommerceDB
+    PaymentRepo --> EcommerceDB
+
+    %% Стилізація меж, портів та інтерфейсів
+    style SystemBoundary fill:#161b22,stroke:#58a6ff,stroke-width:2px
+    style ExternalSystems fill:#21262d,stroke:#f85149,stroke-dasharray: 5 5
+    style PaymentGW fill:#3d1d20,stroke:#f85149,color:#fff
+    style EcommerceDB fill:#1f3a52,stroke:#58a6ff,color:#fff
+
+    %% Порти (квадрати)
+    style PortHttpIn fill:#d29922,stroke:#e3b341,color:#000
+    style PortWebhookIn fill:#d29922,stroke:#e3b341,color:#000
+    style PortPspOut fill:#d29922,stroke:#e3b341,color:#000
+
+    %% Provided-інтерфейси (lollipop)
+    style ICheckoutAPI fill:#238636,stroke:#3fb950,color:#fff
+    style IPaymentCallback fill:#238636,stroke:#3fb950,color:#fff
+    style IPaymentGWAPI fill:#238636,stroke:#3fb950,color:#fff
+    style IOrderMgmt fill:#238636,stroke:#3fb950,color:#fff
+    style IStockMgmt fill:#238636,stroke:#3fb950,color:#fff
+    style IPaymentProc fill:#238636,stroke:#3fb950,color:#fff
