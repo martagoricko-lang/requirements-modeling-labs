@@ -315,5 +315,82 @@
       <span>required / dependency всередині шарів</span>
     </div>
   </div>
+  <script>
+    const nodes = document.querySelectorAll('.node');
+    const edges = document.querySelectorAll('.edge');
+    let timeoutActive = false;
+
+    function resetHighlight() {
+      timeoutActive = false;
+      document.getElementById('btnTimeout').classList.remove('active');
+      nodes.forEach(n => n.classList.remove('dimmed', 'timeout-focus'));
+      edges.forEach(e => e.classList.remove('dimmed', 'highlighted-edge'));
+    }
+
+    function highlightNode(id) {
+      if (timeoutActive) return;
+      const connectedNodes = new Set([id]);
+
+      edges.forEach(edge => {
+        const from = edge.getAttribute('data-from');
+        const to = edge.getAttribute('data-to');
+        if (from === id || to === id) {
+          edge.classList.add('highlighted-edge');
+          edge.classList.remove('dimmed');
+          connectedNodes.add(from);
+          connectedNodes.add(to);
+        } else {
+          edge.classList.add('dimmed');
+          edge.classList.remove('highlighted-edge');
+        }
+      });
+
+      nodes.forEach(node => {
+        const nodeId = node.getAttribute('data-id');
+        if (connectedNodes.has(nodeId)) {
+          node.classList.remove('dimmed');
+        } else {
+          node.classList.add('dimmed');
+        }
+      });
+    }
+
+    function toggleTimeoutScenario() {
+      timeoutActive = !timeoutActive;
+      const btn = document.getElementById('btnTimeout');
+      if (!timeoutActive) {
+        resetHighlight();
+        return;
+      }
+      btn.classList.add('active');
+
+      nodes.forEach(n => {
+        if (n.getAttribute('data-timeout') === 'true') {
+          n.classList.remove('dimmed');
+          n.classList.add('timeout-focus');
+        } else {
+          n.classList.add('dimmed');
+          n.classList.remove('timeout-focus');
+        }
+      });
+
+      edges.forEach(e => {
+        if (e.getAttribute('data-timeout') === 'true') {
+          e.classList.remove('dimmed');
+          e.classList.add('highlighted-edge');
+        } else {
+          e.classList.add('dimmed');
+          e.classList.remove('highlighted-edge');
+        }
+      });
+    }
+
+    nodes.forEach(node => {
+      node.addEventListener('mouseenter', () => highlightNode(node.getAttribute('data-id')));
+      node.addEventListener('mouseleave', () => {
+        if (!timeoutActive) resetHighlight();
+      });
+    });
+  </script>
 </body>
 </html>
