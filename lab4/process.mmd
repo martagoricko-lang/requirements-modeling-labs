@@ -10,6 +10,7 @@ flowchart TD
         EnterCard[Ввести дані картки]
         FixCart[Переглянути повідомлення про нестачу товару]
         RetryPay[Переглянути помилку оплати]
+        RetryDecision{Спробувати іншу картку?}
         GetConfirm[Переглянути підтвердження оплати та чек]
     end
 
@@ -20,6 +21,7 @@ flowchart TD
         SendPayReq>"Надіслати executeTransaction"]
         Timer30m>"Подія часу: Таймаут 30 хв у Pending_Payment (REQ-05)"]
         CancelTimeout[Таймаут REQ-05: Змінити ORDER на Cancelled_Expired]
+        CancelRejected[Відмова покупця: Змінити ORDER на Cancelled]
         ReleaseStock[Повернути залишки до stock_quantity]
         RecvSuccess>"Отримано Success"]
         RecvRejected>"Отримано Payment_Rejected"]
@@ -63,10 +65,13 @@ flowchart TD
     CancelTimeout --> ReleaseStock
     ReleaseStock --> EndTimeout((Кінець))
 
-    %% Гілка 4: Відповідь шлюзу (REQ-04)
+    %% Гілка 4: Відповідь шлюзу — цикл повторної оплати або скасування зі зняттям резерву (REQ-04)
     GatewayDecision -->|Ні| RecvRejected
     RecvRejected --> RetryPay
-    RetryPay --> EndFailPay((Кінець))
+    RetryPay --> RetryDecision
+    RetryDecision -->|Так / Повторити оплату| EnterCard
+    RetryDecision -->|Ні / Скасувати| CancelRejected
+    CancelRejected --> ReleaseStock
 
     %% Гілка 5: Успішна оплата + паралельна гілка (fork / join)
     GatewayDecision -->|Так| RecvSuccess
@@ -86,4 +91,3 @@ flowchart TD
     style EndCOD fill:#238636,stroke:#3fb950,color:#fff
     style EndFailStock fill:#da3633,stroke:#f85149,color:#fff
     style EndTimeout fill:#d29922,stroke:#e3b341,color:#fff
-    style EndFailPay fill:#da3633,stroke:#f85149,color:#fff
